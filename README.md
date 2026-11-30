@@ -78,3 +78,35 @@ Urban is already optimised for adding, updating and removing pages, staff, advic
 
 * Reused around the site to save multiple editing locations.
 * Set in the *Data* / *Company* section.
+### Grant Application - Shielded Zcash in Coin Wallet
+
+**Total Requested Grant Amount:** $64,800 USD  
+**Category:** Wallets  
+**Organization:** Coin Wallet  
+**Project Lead:**  
+```yaml
+Name: Evgeny Vlasenko
+Role: Lead developer, Coin Wallet
+Background: 15 years of software development experience. Working in crypto since 2020.
+Responsibilities: Development according to the project plan.
+```
+**Additional Team Members:**  
+```yaml
+Name: Nikita Verkhovin
+Role: CTO Coin Wallet
+Background: 15 years of software development experience. Working in crypto since 2015
+Responsibilities: Development according to the project plan.
+```
+**Project Summary:**  
+Add full shielded Zcash support (Unified Addresses, Ironwood, memos, on-device scan/prove/sign) to Coin Wallet. Transparent support is already live.
+
+**Budget Clarification:**  
+- Startup Funding: $0 (Milestone 1 fully covered by Coin Wallet)
+- Milestone 2: $48,400
+- Milestone 3: $16,400  
+**Total:** $64,800
+
+**Legal Entity & Jurisdiction:**  
+- Recipient: Coin Wallet Ltd.  
+- Jurisdiction: United Kingdom  
+- KYC: Provided as required for amounts over $50,000 USD
