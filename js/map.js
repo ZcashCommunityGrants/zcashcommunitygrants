@@ -112,6 +112,30 @@ function init_map() {
 			"stylers": [{
 				"color": "#000000"
 			}, {
+				"lightness": 18
+			}]
+		}]
+	};pe": "road.local",
+			"elementType": "geometry",
+			"stylers": [{
+				"color": "#000000"
+			}, {
+				"lightness": 16
+			}]
+		}, {
+			"featureType": "transit",
+			"elementType": "geometry",
+			"stylers": [{
+				"color": "#000000"
+			}, {
+				"lightness": 19
+			}]
+		}, {
+			"featureType": "water",
+			"elementType": "geometry",
+			"stylers": [{
+				"color": "#000000"
+			}, {
 				"lightness": 17
 			}]
 		}],
