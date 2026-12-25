@@ -1,0 +1,62 @@
+name: Mark grant ready for ZCG
+# Runs when someone adds the "👀 Ready For ZCG Review" label to a grant application, or by hand
+# from the Actions tab with an issue number. Adds both review labels and assigns the committee and FPF.
+# Only people with triage access or higher can add labels, so applicants cannot trigger it.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Grant application issue number
+        required: true
+
+permissions:
+  issues: write
+
+jobs:
+  ready:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == '👀 Ready For ZCG Review' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # When the committee changes, edit this line. GitHub allows 10 assignees at most.
+      ASSIGNEES: hhanh00 NerdGGuy paulbrigner ruzcash zerodartz alexgbo Duhneekuh
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+    steps:
+      - name: Label and assign
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Enter the issue number only, for example 695"; exit 1; }
+          issue=$(gh api "repos/$REPO/issues/$NUMBER")
+
+          skip=$(jq -r '
+            [.labels[].name] as $l
+            | if .pull_request then "it is a pull request"
+              elif .state != "open" then "it is closed"
+              elif any($l[]; contains("V12")) then "it is a V12 credits application"
+              elif any($l[]; test("Declined|Approved|Cancelled|Withdrawn|Did Not Follow|Out of Scope|Grant Complete|Does Not Meet")) then "it already has a decision label"
+              else "" end' <<<"$issue")
+          if [[ -n "$skip" ]]; then
+            echo "::warning::Nothing changed on #$NUMBER because $skip."
+            exit 0
+          fi
+
+          jq -n '{labels: ["📋 Grant Application", "👀 Ready For ZCG Review"]}' \
+            | gh api -X POST "repos/$REPO/issues/$NUMBER/labels" --input - >/dev/null
+          result=$(jq -n --arg a "$ASSIGNEES" '{assignees: ($a | split(" ") | map(select(. != "")))}' \
+            | gh api -X POST "repos/$REPO/issues/$NUMBER/assignees" --input -)
+
+          # GitHub silently ignores people it cannot assign, so check that everyone was added.
+          missing=$(jq -r --arg a "$ASSIGNEES" '
+            [.assignees[].login | ascii_downcase] as $have
+            | [$a | split(" ")[] | select(. != "") | select((ascii_downcase) as $x | $have | index($x) | not)]
+            | join(", ")' <<<"$result")
+          if [[ -n "$missing" ]]; then
+            echo "::error::#$NUMBER was labeled, but GitHub could not assign: $missing. Check the username and repo access."
+            exit 1
+          fi
+          echo "#$NUMBER labeled and assigned to: $ASSIGNEES"
