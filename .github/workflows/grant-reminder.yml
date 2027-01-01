@@ -5,7 +5,7 @@ on:
 
 jobs:
   comment:
-    if: ${{ !contains(github.event.issue.labels.*.name, '🛡️ V12 Credits Application') }}
+    if: ${{ !contains(github.event.issue.labels.*.name, '🛡️ V12 Credits Application') && !contains(github.event.issue.labels.*.name, '🤝 Disclosure Match Request') }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
