@@ -1,0 +1,49 @@
+name: Check disclosure match requests
+# GitHub cannot restrict a single issue form, so this closes match requests from accounts that are
+# not on the approved list, and assigns the committee and FPF to the rest. The form adds the label; people without triage access cannot add it themselves.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    if: ${{ contains(github.event.issue.labels.*.name, '🤝 Disclosure Match Request') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # GitHub usernames approved to submit, separated by spaces. An empty list closes every request.
+      APPROVED: "aquietinvestor"
+      # Committee and FPF. When the committee changes, edit this line and the one in grant-ready.yml.
+      ASSIGNEES: hhanh00 NerdGGuy paulbrigner ruzcash zerodartz alexgbo Duhneekuh
+      AUTHOR: ${{ github.event.issue.user.login }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: Check the author
+        shell: bash
+        run: |
+          set -euo pipefail
+          for user in $APPROVED; do
+            if [[ "${user,,}" == "${AUTHOR,,}" ]]; then
+              gh issue comment "$NUMBER" --repo "$REPO" --body "Submitted from an approved account. ZCG will review this match request."
+              result=$(jq -n --arg a "$ASSIGNEES" '{assignees: ($a | split(" "))}' \
+                | gh api -X POST "repos/$REPO/issues/$NUMBER/assignees" --input -)
+
+              # GitHub silently ignores people it cannot assign, so check that everyone was added.
+              missing=$(jq -r --arg a "$ASSIGNEES" '
+                [.assignees[].login | ascii_downcase] as $have
+                | [$a | split(" ")[] | select((ascii_downcase) as $x | $have | index($x) | not)]
+                | join(", ")' <<<"$result")
+              if [[ -n "$missing" ]]; then
+                echo "::error::GitHub could not assign: $missing. Check the username and repo access."
+                exit 1
+              fi
+              exit 0
+            fi
+          done
+          gh issue edit "$NUMBER" --repo "$REPO" --remove-label "🤝 Disclosure Match Request"
+          gh issue close "$NUMBER" --repo "$REPO" --reason "not planned" --comment "This form is only for organizations approved for ZCG disclosure matching, so this request has been closed. If you reported a vulnerability, please ask the organization that maintains the software to submit the request."

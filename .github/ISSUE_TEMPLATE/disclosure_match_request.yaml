@@ -1,0 +1,121 @@
+name: Security Disclosure Match Request (approved organizations only)
+description: For approved organizations to ask ZCG to match its payments for security disclosures
+title: Disclosure Match Request - {Organization} - {Month or Short Name}
+labels: ["🤝 Disclosure Match Request"]
+body:
+
+- type: markdown
+  attributes:
+    value: |
+      ZCG matches payments that approved organizations make for security disclosures in their own software, 1:1. For example, for a $5,000 reward the organization pays the researcher $2,500 and ZCG pays the researcher $2,500.
+
+      **ZCG's match is limited to $25,000 per request, unless previously agreed with ZCG.** Matching is at ZCG's discretion and is not guaranteed.
+
+      One request can cover any number of disclosures. Provide payment totals only. A breakdown by disclosure is not required. ZCG pays its share directly to the researchers.
+
+      **Not eligible for matching:**
+      - Payments the organization made before January 1, 2027
+      - Employees or contractors of the organization
+      - Grant recipients whose current grant covers related work, directly or indirectly (for example, the software is a dependency of their grant work)
+
+      **Only approved organizations can use this form.** Requests from any other account are closed automatically. If you reported a vulnerability, please ask the organization that maintains the software to submit this.
+
+      **This issue is public.** Do not include details of a vulnerability that is unfixed or not yet published.
+
+- type: input
+  id: organization
+  attributes:
+    label: Organization
+    description: The organization making the payment
+  validations:
+    required: true
+
+- type: textarea
+  id: summary
+  attributes:
+    label: What This Covers
+    description: A short summary of the software affected, roughly how many disclosures, and the reason for payment. Public information only.
+    placeholder: "Example: Three high-severity findings in core protocol software, all fixed"
+  validations:
+    required: true
+
+- type: textarea
+  id: fixes
+  attributes:
+    label: GHSAs and/or Fixes
+    description: Links to the GHSAs and/or fixes covered by this request, one per line. If a GHSA is not yet published, provide only its ID.
+    placeholder: https://github.com/org/repo/security/advisories/GHSA-xxxx-xxxx-xxxx
+  validations:
+    required: true
+
+- type: textarea
+  id: researchers
+  attributes:
+    label: Researchers to Pay
+    description: One line per researcher, with their name or GitHub username and the total your organization paid or will pay them. ZCG uses this to pay each researcher its share. For researchers who prefer not to be named, enter "Anonymous 1", "Anonymous 2", and so on. ZCG will request their contact details privately. Do not post wallet addresses, emails or other payment details here.
+    placeholder: "@Octocat - $2,500"
+  validations:
+    required: true
+
+- type: input
+  id: org_payment
+  attributes:
+    label: Total Organization Payment (USD)
+    description: Your organization's share across everything in this request, not including ZCG's match
+    placeholder: $2,500
+  validations:
+    required: true
+
+- type: dropdown
+  id: payment_status
+  attributes:
+    label: Payment Status
+    options:
+    - Paid in full
+    - Partly paid
+    - Committed, not yet paid
+  validations:
+    required: true
+
+- type: input
+  id: payment_dates
+  attributes:
+    label: Payment Dates
+    description: When your organization paid, or expects to pay. Payments made before January 1, 2027 are not eligible.
+  validations:
+    required: false
+
+- type: input
+  id: match_requested
+  attributes:
+    label: Total Match Requested from ZCG (USD)
+    description: No more than your organization's total payment, up to $25,000 unless previously agreed with ZCG
+    placeholder: $2,500
+  validations:
+    required: true
+
+- type: input
+  id: related_grants
+  attributes:
+    label: Related ZCG Grants or Applications
+    description: Any ZCG grants or applications, current or past, that involve these researchers or disclosures. Links are helpful.
+  validations:
+    required: false
+
+- type: checkboxes
+  id: confirmations
+  attributes:
+    label: Confirmations
+    options:
+    - label: I am authorized to submit this request for the organization
+      required: true
+    - label: Every vulnerability covered is rated High or Critical by the organization and has been fixed or mitigated
+      required: true
+    - label: None of the researchers are employees or contractors of the organization, or grant recipients whose current grant covers related work, directly or indirectly
+      required: true
+    - label: This issue contains no undisclosed vulnerability details or private payment details
+      required: true
+    - label: I have disclosed any conflict of interest between the organization and the researchers in this request
+      required: true
+    - label: I understand that matching is at ZCG's discretion, and that ZCG only pays the researchers its share once the organization's payment is confirmed
+      required: true
